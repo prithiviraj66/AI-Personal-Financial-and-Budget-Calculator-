@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="expenses-page animate-fade">
+    <div class="header" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: start;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -1.2px; margin-bottom: 0.5rem; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Expense Tracking
+            </h1>
+            <p style="color: var(--text-muted); font-size: 1rem;">Manage and categorize your outflows with precision.</p>
+        </div>
+        <button onclick="document.getElementById('expenseForm').scrollIntoView({behavior: 'smooth'})" class="btn-primary" style="padding: 0.75rem 1.5rem; font-size: 0.9rem;">
+            + Add Expense
+        </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.2fr 2fr; gap: 2rem;">
+        <!-- Add Expense Form -->
+        <div class="card" id="expenseForm">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem;">New Transaction</h3>
+            <form method="POST" action="{{ url_for('manage_expenses') }}">
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">CATEGORY</label>
+                    <select name="category" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                        <option value="Food">Food & Dining</option>
+                        <option value="Rent">Rent & Utilities</option>
+                        <option value="Travel">Travel & Commute</option>
+                        <option value="Shopping">Shopping & Lifestyle</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">AMOUNT (₹)</label>
+                    <input type="number" step="0.01" name="amount" placeholder="0.00" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">DESCRIPTION</label>
+                    <input type="text" name="description" placeholder="e.g. Weekly groceries" style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                    <input type="checkbox" name="is_monthly" id="is_monthly" style="width: 18px; height: 18px; cursor: pointer;">
+                    <label for="is_monthly" style="font-size: 0.9rem; cursor: pointer;">Recurring monthly expense</label>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem;">Log Expense</button>
+            </form>
+        </div>
+
+        <!-- Expense History -->
+        <div class="table-container card" style="padding: 0;">
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.1rem;">Transaction History</h3>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">{{ expenses|length }} records found</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.8rem; color: var(--text-muted);">DATE</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.8rem; color: var(--text-muted);">CATEGORY</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.8rem; color: var(--text-muted);">DESCRIPTION</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.8rem; color: var(--text-muted);">AMOUNT</th>
+                        <th style="padding: 1rem; text-align: left; font-size: 0.8rem; color: var(--text-muted);">ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exp in expenses %}
+                    <tr style="border-bottom: 1px solid var(--glass-border);">
+                        <td style="padding: 1rem; color: var(--text-muted); font-size: 0.85rem;">{{ exp.date.strftime('%d %b, %Y') }}</td>
+                        <td style="padding: 1rem;">
+                            <span class="badge" style="background: rgba(99, 102, 241, 0.1); color: var(--primary-glow); padding: 4px 10px; border-radius: 8px; font-size: 0.75rem;">
+                                {{ exp.category }}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem; font-size: 0.9rem;">{{ exp.description or '-' }}</td>
+                        <td style="padding: 1rem; font-weight: 700; color: var(--accent-glow);">₹{{ "{:,.2f}".format(exp.amount) }}</td>
+                        <td style="padding: 1rem;">
+                            <a href="{{ url_for('delete_expense', expense_id=exp.id) }}" style="color: var(--text-dim); text-decoration: none; font-size: 1.1rem; transition: color 0.2s; display: inline-flex; align-items: center;" onmouseover="this.style.color='var(--accent-glow)'" onmouseout="this.style.color='var(--text-dim)'">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not expenses %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-dim); font-style: italic;">
+                            No expenses logged yet. Your wallet is safe!
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="goals-page animate-fade">
+    <div class="header" style="margin-bottom: 2.5rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -1.2px; margin-bottom: 0.5rem; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Financial Milestones
+            </h1>
+            <p style="color: var(--text-muted); font-size: 1rem;">Architect your future by setting and tracking long-term financial goals.</p>
+        </div>
+        <button onclick="document.getElementById('goalForm').scrollIntoView({behavior: 'smooth'})" class="btn-primary" style="padding: 0.75rem 1.5rem; font-size: 0.9rem;">
+            + New Milestone
+        </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+        <!-- Add Goal Form -->
+        <div class="card" id="goalForm">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem;">Setup New Goal</h3>
+            <form method="POST" action="{{ url_for('manage_goals') }}">
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">GOAL NAME</label>
+                    <input type="text" name="goal_name" placeholder="e.g. New Home Savings" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">TARGET AMOUNT (₹)</label>
+                    <input type="number" name="target_amount" placeholder="0.00" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">CURRENT SAVINGS</label>
+                        <input type="number" name="current_savings" value="0" style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1.25rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">DURATION (MONTHS)</label>
+                        <input type="number" name="duration_months" value="12" style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; margin-top: 1rem;">Establish Goal</button>
+            </form>
+        </div>
+
+        <!-- Goals Grid -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-content: start;">
+            {% for goal in goals %}
+            <div class="card animate-fade" style="position: relative; overflow: hidden; border-left: 5px solid 
+                {% if goal.progress > 70 %}var(--success-glow)
+                {% elif goal.progress > 30 %}var(--primary-glow)
+                {% else %}var(--accent-glow){% endif %};">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1.25rem;">
+                    <div>
+                        <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">{{ goal.goal_name }}</h4>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">By {{ goal.target_date.strftime('%b %Y') }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 1.25rem; font-weight: 800; color: var(--text-main);">{{ "{:.0f}%".format(goal.progress) }}</div>
+                    </div>
+                </div>
+
+                <div class="goal-progress-bar" style="margin-bottom: 1rem;">
+                    <div class="goal-progress-fill" style="width: {{ goal.progress }}%; background: 
+                        {% if goal.progress > 70 %}var(--success-glow)
+                        {% elif goal.progress > 30 %}var(--primary-glow)
+                        {% else %}var(--accent-glow){% endif %};"></div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 1.5rem;">
+                    <span style="color: var(--text-muted);">₹{{ "{:,.0f}".format(goal.current_savings) }} / ₹{{ "{:,.0f}".format(goal.target_amount) }}</span>
+                    <span style="font-weight: 700; color: var(--success-glow);">₹{{ "{:,.0f}".format(goal.monthly_required) }}/mo</span>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem;">
+                    <form method="POST" action="{{ url_for('update_goal', goal_id=goal.id) }}" style="flex: 1; display: flex; gap: 0.5rem;">
+                        <input type="number" name="current_savings" placeholder="Add savings" style="flex: 1; padding: 0.5rem 0.75rem !important; font-size: 0.8rem;">
+                        <button type="submit" style="background: var(--glass-highlight); border: 1px solid var(--glass-border); color: white; border-radius: 0.5rem; padding: 0 1rem; cursor: pointer;">Update</button>
+                    </form>
+                    <a href="{{ url_for('delete_goal', goal_id=goal.id) }}" style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; width: 40px; text-decoration: none;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-glow)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+            {% if not goals %}
+            <div style="grid-column: span 2; padding: 4rem; text-align: center; border: 2px dashed var(--glass-border); border-radius: 1.5rem; color: var(--text-dim);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin: 0 auto 1rem; display: block;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                No goals in sight. Aim high and start planning!
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

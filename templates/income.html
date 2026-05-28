@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="income-page animate-fade">
+    <div class="header" style="margin-bottom: 2.5rem;">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -1.2px; margin-bottom: 0.5rem; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Income Streams
+            </h1>
+            <p style="color: var(--text-muted); font-size: 1rem;">Monitor your incoming cash flow and primary revenue sources.</p>
+        </div>
+        <button onclick="document.getElementById('incomeForm').scrollIntoView({behavior: 'smooth'})" class="btn-primary" style="padding: 0.75rem 1.5rem; font-size: 0.9rem;">
+            + Add Revenue
+        </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+        <!-- Add Income Form -->
+        <div class="card" id="incomeForm">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem;">New Income Source</h3>
+            <form method="POST" action="{{ url_for('manage_income') }}">
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">SOURCE NAME</label>
+                    <input type="text" name="source" placeholder="e.g. Primary Job" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">AMOUNT (₹)</label>
+                    <input type="number" step="0.01" name="amount" placeholder="0.00" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">CATEGORY</label>
+                    <select name="category" required style="width: 100%; padding: 0.75rem; border-radius: 0.75rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: white;">
+                        <option value="Salary">Primary Salary</option>
+                        <option value="Freelance">Freelance / Gig</option>
+                        <option value="Investment">Investment Return</option>
+                        <option value="Gift">Gift / Bonus</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+                    <input type="checkbox" name="is_monthly" id="is_monthly" checked style="width: 18px; height: 18px; cursor: pointer;">
+                    <label for="is_monthly" style="font-size: 0.9rem; cursor: pointer;">Monthly recurring salary</label>
+                </div>
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem;">Confirm Source</button>
+            </form>
+        </div>
+
+        <!-- Income History -->
+        <div class="table-container card" style="padding: 0;">
+            <div style="padding: 1.5rem; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 1.1rem;">Deposit History</h3>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">{{ incomes|length }} records found</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>DATE</th>
+                        <th>SOURCE</th>
+                        <th>CATEGORY</th>
+                        <th>AMOUNT</th>
+                        <th>ACTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inc in incomes %}
+                    <tr>
+                        <td style="color: var(--text-muted); font-size: 0.85rem;">{{ inc.date.strftime('%d %b, %Y') }}</td>
+                        <td style="font-weight: 600;">{{ inc.source }}</td>
+                        <td>
+                            <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-glow);">
+                                {{ inc.category }}
+                            </span>
+                        </td>
+                        <td style="font-weight: 700; color: var(--success-glow);">₹{{ "{:,.0f}".format(inc.amount) }}</td>
+                        <td>
+                            <a href="{{ url_for('delete_income', income_id=inc.id) }}" style="color: var(--text-dim); text-decoration: none; font-size: 1.1rem; transition: color 0.2s; display: inline-flex; align-items: center;" onmouseover="this.style.color='var(--accent-glow)'" onmouseout="this.style.color='var(--text-dim)'">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if not incomes %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-dim);">
+                            Start building wealth! Log your first income source.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

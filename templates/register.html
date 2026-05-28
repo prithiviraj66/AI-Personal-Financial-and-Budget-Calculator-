@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Finance | Secure Registration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: radial-gradient(circle at 100% 100%, #1e1b4b 0%, #0f172a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 2rem;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+        .auth-card {
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 2rem;
+            padding: 3.5rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: floatIn 0.8s ease-out;
+        }
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-primary {
+            background: var(--grad-primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -10px rgba(99, 102, 241, 0.6);
+        }
+
+        /* Light Theme Overrides */
+        .light-theme body {
+            background: radial-gradient(circle at 100% 100%, #f8fafc 0%, #cbd5e1 100%) !important;
+            color: #000000 !important;
+        }
+        .light-theme .auth-card {
+            background: rgba(255, 255, 255, 0.8) !important;
+            border: 1px solid rgba(99, 102, 241, 0.15) !important;
+            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.1) !important;
+        }
+        .light-theme h1 {
+            background: none !important;
+            -webkit-text-fill-color: #000000 !important;
+            color: #000000 !important;
+        }
+        .light-theme .logo-icon {
+            filter: grayscale(1) brightness(0) !important;
+        }
+        .light-theme label {
+            color: #222222 !important;
+        }
+        .light-theme input {
+            background: #ffffff !important;
+            color: #000000 !important;
+            border-color: rgba(0, 0, 0, 0.15) !important;
+        }
+        .light-theme input::placeholder {
+            color: #777777 !important;
+        }
+        .light-theme span {
+            color: #444444 !important;
+        }
+        .light-theme p {
+            color: #333333 !important;
+        }
+    </style>
+    <script>
+        // Apply theme immediately to prevent flashing
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-theme');
+            }
+        })();
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const showIcon = document.getElementById('eye-show');
+            const hideIcon = document.getElementById('eye-hide');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                showIcon.style.display = 'none';
+                hideIcon.style.display = 'block';
+            } else {
+                passwordInput.type = 'password';
+                showIcon.style.display = 'block';
+                hideIcon.style.display = 'none';
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="auth-card">
+        <div style="text-align: center; margin-bottom: 2.5rem;">
+            <div class="logo-icon" style="font-size: 3rem; margin-bottom: 1rem;">💠</div>
+            <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -1px; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+                Join the Future
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Create your secure personal finance account.</p>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for message in messages %}
+              <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2); color: #fb7185; padding: 0.75rem; border-radius: 0.75rem; margin-bottom: 1.5rem; font-size: 0.85rem; text-align: center;">
+                {{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">FULL NAME</label>
+                <input type="text" name="name" placeholder="Alex Johnson" required style="width: 100%; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--glass-border); padding: 0.85rem 1.25rem; border-radius: 0.85rem; color: white; box-sizing: border-box;">
+            </div>
+            <div class="form-group" style="margin-bottom: 1.25rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">USERNAME</label>
+                <input type="text" name="username" placeholder="nexus_user" required style="width: 100%; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--glass-border); padding: 0.85rem 1.25rem; border-radius: 0.85rem; color: white; box-sizing: border-box;">
+            </div>
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">PASSWORD</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                    <input type="password" id="password" name="password" placeholder="••••••••" required style="width: 100%; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--glass-border); padding: 0.85rem 3rem 0.85rem 1.25rem; border-radius: 0.85rem; color: white; box-sizing: border-box;">
+                    <button type="button" onclick="togglePasswordVisibility()" style="position: absolute; right: 1rem; background: none; border: none; cursor: pointer; color: var(--text-muted); padding: 0; display: flex; align-items: center; justify-content: center;">
+                        <svg id="eye-show" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg id="eye-hide" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; border-radius: 0.85rem; font-size: 1rem; font-weight: 700;">Authenticate & Create</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 2rem; font-size: 0.9rem;">
+            <span style="color: var(--text-muted);">Already a member?</span>
+            <a href="{{ url_for('login') }}" style="color: var(--primary-glow); text-decoration: none; font-weight: 700; margin-left: 0.5rem;">Sign In</a>
+        </div>
+    </div>
+</body>
+</html>

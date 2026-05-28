@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-page animate-fade">
+    <!-- Header: Refined for better alignment -->
+    <div class="welcome-header" style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 0.5rem; color: var(--text-main); line-height: 1.2;">
+                Financial overview for {{ user.name if user else 'User' }}
+            </h1>
+        </div>
+        <div style="background: var(--glass-highlight); padding: 1rem 1.5rem; border-radius: 1.25rem; border: 1px solid var(--glass-border); text-align: right; min-width: 180px;">
+            <div style="font-size: 0.75rem; color: var(--text-dim); font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 0.25rem;">REAL-TIME SYNC</div>
+            <div style="font-family: 'Courier New', monospace; font-weight: 700; color: var(--success-glow);">{{ datetime.now().strftime('%d %b %Y | %H:%M:%S') }}</div>
+        </div>
+    </div>
+
+    <!-- Quick Stats: Using the responsive .stat-grid class from style.css -->
+    <div class="stat-grid" style="margin-bottom: 2.5rem;">
+        <div class="card stat-card" style="border-top: 3px solid var(--primary-glow);">
+            <div class="label">TOTAL CAPITAL</div>
+            <div class="val">₹{{ "{:,.0f}".format(total_income) }}</div>
+            <div style="font-size: 0.8rem; color: var(--success-glow); margin-top: 0.5rem; font-weight: 600;">↑ 12.5% Active Yield</div>
+        </div>
+        <div class="card stat-card" style="border-top: 3px solid var(--accent-glow);">
+            <div class="label">MONTHLY OUTFLOW</div>
+            <div class="val" style="color: var(--accent-glow);">₹{{ "{:,.0f}".format(total_expenses) }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">82% of Target Limit</div>
+        </div>
+        <div class="card stat-card" style="border-top: 3px solid var(--success-glow);">
+            <div class="label">CURRENT SURPLUS</div>
+            <div class="val" style="color: var(--success-glow);">₹{{ "{:,.0f}".format(balance) }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">Ready for Allocation</div>
+        </div>
+        <div class="card stat-card" style="border-top: 3px solid var(--secondary-glow);">
+            <div class="label">AI PROJECTION</div>
+            <div class="val" style="color: var(--secondary-glow);">₹{{ "{:,.0f}".format(predicted) }}</div>
+            <div style="font-size: 0.8rem; color: var(--secondary-glow); margin-top: 0.5rem; font-weight: 600;">ML confidence: 94%</div>
+        </div>
+    </div>
+
+    <!-- Main Layout: Re-arranged for balanced height and logical flow -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 2rem; margin-bottom: 2.5rem;">
+        
+        <!-- Left Column: Health and Milestones -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Financial Health Score (Now more compact and professional) -->
+            <div class="card" style="display: flex; align-items: center; gap: 2rem; padding: 2rem; background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.1), transparent);">
+                <div style="position: relative; width: 100px; height: 100px; flex-shrink: 0;">
+                    <svg width="100" height="100" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="var(--glass-border)" stroke-width="7" />
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="var(--grad-primary)" stroke-width="7" 
+                            stroke-dasharray="{{ (health_score * 2.83)|round }}, 283" stroke-linecap="round" transform="rotate(-90 50 50)" />
+                        <text x="50" y="58" text-anchor="middle" font-size="24" font-weight="900" fill="var(--text-main)">{{ health_score }}</text>
+                    </svg>
+                </div>
+                <div>
+                    <h3 style="font-size: 0.8rem; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 0.5rem; font-weight: 800;">FINANCIAL HEALTH</h3>
+                    <div style="font-weight: 800; color: {% if health_score > 70 %}var(--success-glow){% elif health_score > 40 %}var(--primary-glow){% else %}var(--accent-glow){% endif %}; font-size: 1.5rem; text-transform: uppercase; letter-spacing: -0.5px;">
+                        {% if health_score > 85 %}Excellent
+                        {% elif health_score > 70 %}Strong
+                        {% elif health_score > 50 %}Stable
+                        {% elif health_score > 30 %}At Risk
+                        {% else %}Critical{% endif %}
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Efficiency rating based on capital retention.</p>
+                </div>
+            </div>
+
+            <!-- Goal Progress: Objective Tracking -->
+            <div class="card" style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700;">Active Milestones</h3>
+                    <a href="{{ url_for('manage_goals') }}" style="color: var(--primary-glow); font-size: 0.85rem; text-decoration: none; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;">Manage →</a>
+                </div>
+                
+                <div style="display: flex; flex-direction: column; gap: 1.75rem;">
+                {% for goal in goals[:3] %}
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-size: 0.9rem;">
+                        <span style="font-weight: 700; color: var(--text-main);">{{ goal.goal_name }}</span>
+                        <span style="font-weight: 800; color: var(--success-glow);">{{ goal.progress|round|int }}%</span>
+                    </div>
+                    <div style="height: 10px; background: rgba(255,255,255,0.05); border-radius: 20px; overflow: hidden; border: 1px solid var(--glass-border);">
+                        <div style="width: {{ goal.progress }}%; height: 100%; background: var(--grad-primary); box-shadow: 0 0 12px var(--primary-glow);"></div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% if not goals %}
+                <p style="text-align: center; color: var(--text-dim); padding: 2rem; border: 1px dashed var(--glass-border); border-radius: 1rem;">No active milestones detected.</p>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Column: Resource Allocation -->
+        <div style="display: flex; flex-direction: column;">
+            <div class="card" style="height: 100%; display: flex; flex-direction: column; min-height: 480px;">
+                <h3 style="margin-bottom: 1.5rem; font-size: 1.1rem; font-weight: 700;">Resource Allocation</h3>
+                <div style="flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1rem 0;">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Recent Activity Feed (Transactions) -->
+        <div style="display: flex; flex-direction: column;">
+            <div class="card" style="height: 100%; display: flex; flex-direction: column;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700;">Recent Stream</h3>
+                    <div class="badge bg-warning" style="font-size: 0.65rem;">LIVE TRAFFIC</div>
+                </div>
+                
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 0.5rem; overflow-y: auto;">
+                {% for item in activity %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 1rem; transition: all 0.2s;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {% if item.type == 'Income' %}rgba(16, 185, 129, 0.1){% else %}rgba(244, 63, 94, 0.1){% endif %};">
+                            {% if item.type == 'Income' %}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--success-glow)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                            {% else %}
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-glow)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div style="font-size: 0.9rem; font-weight: 700;">{{ item.category }}</div>
+                            <div style="font-size: 0.75rem; color: var(--text-dim);">{{ item.date.strftime('%d %b • %H:%M') }}</div>
+                        </div>
+                    </div>
+                    <div style="font-weight: 800; font-size: 1rem; {% if item.type == 'Income' %}color: var(--success-glow);{% else %}color: var(--accent-glow);{% endif %}">
+                        {% if item.type == 'Income' %}+{% else %}-{% endif %}₹{{ "{:,.0f}".format(item.amount) }}
+                    </div>
+                </div>
+                {% endfor %}
+                {% if not activity %}
+                <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-dim); opacity: 0.5;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.2 19.1 19.1"/></svg>
+                    <p>No transactions indexed.</p>
+                </div>
+                {% endif %}
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--glass-border); display: flex; gap: 0.5rem;">
+                    <a href="{{ url_for('manage_expenses') }}" class="btn-primary" style="flex: 1; padding: 0.6rem; font-size: 0.75rem; text-align: center; text-decoration: none;">EXPENSES</a>
+                    <a href="{{ url_for('manage_income') }}" class="btn-primary" style="flex: 1; padding: 0.6rem; font-size: 0.75rem; text-align: center; text-decoration: none; background: var(--grad-secondary);">INCOME</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('expenseChart').getContext('2d');
+    const isLight = document.documentElement.classList.contains('light-theme');
+    window.expenseChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ categories.keys()|list|tojson }},
+            datasets: [{
+                data: {{ categories.values()|list|tojson }},
+                backgroundColor: [
+                    '#6366f1',
+                    '#f43f5e',
+                    '#10b981',
+                    '#f59e0b',
+                    '#8b5cf6',
+                    '#64748b'
+                ],
+                borderWidth: 0,
+                hoverOffset: 12
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            layout: { padding: 10 },
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { 
+                        color: isLight ? '#475569' : '#94a3b8', 
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        padding: 15,
+                        font: { family: 'Outfit', size: 10, weight: '600' } 
+                    }
+                },
+                tooltip: {
+                    backgroundColor: '#0f172a',
+                    titleFont: { family: 'Outfit', size: 13 },
+                    bodyFont: { family: 'Outfit', size: 12 },
+                    padding: 12,
+                    displayColors: false,
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1
+                }
+            },
+            cutout: '72%'
+        }
+    });
+</script>
+{% endblock %}

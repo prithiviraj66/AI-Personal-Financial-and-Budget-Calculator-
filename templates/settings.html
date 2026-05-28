@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="settings-page animate-fade">
+    <div class="welcome-section" style="margin-bottom: 2.5rem;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -1.2px; margin-bottom: 0.5rem; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+            Settings
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1rem;">
+            Manage your personal profile information and customize system settings.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); color: #10b981; padding: 1rem; border-radius: 1rem; margin-bottom: 2rem; font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;">
+            <span>✅</span> {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem;">
+        <!-- Profile Customization -->
+        <div class="card">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                <div style="width: 48px; height: 48px; background: var(--grad-secondary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 5px 15px rgba(139, 92, 246, 0.25);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; margin: 0;">Profile Credentials</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin: 0;">Edit your account and ledger settings</p>
+                </div>
+            </div>
+            
+            <form method="POST">
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">FULL NAME</label>
+                    <input type="text" name="name" value="{{ user.name }}" required style="width: 100%; padding: 0.85rem 1.25rem; border-radius: 0.85rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: var(--text-main); font-size: 1rem; box-sizing: border-box;">
+                </div>
+                <div class="form-group" style="margin-bottom: 2.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">MONTHLY INCOME (₹)</label>
+                    <div style="position: relative;">
+                        <span style="position: absolute; left: 1.25rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-weight: 600;">₹</span>
+                        <input type="number" step="0.01" name="monthly_income" value="{{ user.monthly_income or 0 }}" required style="width: 100%; padding-left: 2.5rem !important; padding-right: 1.25rem; padding-top: 0.85rem; padding-bottom: 0.85rem; border-radius: 0.85rem; background: var(--bg-dark); border: 1px solid var(--glass-border); color: var(--text-main); font-size: 1rem; box-sizing: border-box; font-weight: 700;">
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; padding: 1rem; border-radius: 0.85rem; font-size: 1rem; font-weight: 700;">Update Profile</button>
+            </form>
+        </div>
+
+        <!-- Right Column: Theme & Actions -->
+        <div style="display: flex; flex-direction: column; gap: 2rem;">
+            <!-- Appearance Customization -->
+            <div class="card" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 44px; height: 44px; background: var(--grad-primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 5px 15px rgba(99, 102, 241, 0.25);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.35857 19.5 5.5 20 5.5 20.5C5.5 21.3284 6.17157 22 7 22H12Z"/><circle cx="7.5" cy="10.5" r="1.5" fill="currentColor"/><circle cx="11.5" cy="7.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="9.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1.5" fill="currentColor"/></svg>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.15rem; font-weight: 700; margin: 0;">Appearance Theme</h3>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; margin: 0;">Select your visual theme preference</p>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Light Theme Option Card -->
+                    <div id="theme-card-light" onclick="setThemeOption('light')" style="cursor: pointer; padding: 1.25rem; border-radius: 1rem; border: 2px solid var(--glass-border); background: var(--glass-highlight); text-align: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
+                        <div style="font-size: 2rem; display: flex; align-items: center; justify-content: center; height: 32px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.15rem;">Light Theme</div>
+                            <div style="font-size: 0.70rem; color: var(--text-muted); line-height: 1.2;">Sleek clean slate UI</div>
+                        </div>
+                    </div>
+
+                    <!-- Dark Theme Option Card -->
+                    <div id="theme-card-dark" onclick="setThemeOption('dark')" style="cursor: pointer; padding: 1.25rem; border-radius: 1rem; border: 2px solid var(--glass-border); background: var(--glass-highlight); text-align: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
+                        <div style="font-size: 2rem; display: flex; align-items: center; justify-content: center; height: 32px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.15rem;">Dark Theme</div>
+                            <div style="font-size: 0.70rem; color: var(--text-muted); line-height: 1.2;">Cyber glassmorphism</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Actions -->
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-top: 3px solid var(--accent-glow); background: linear-gradient(135deg, rgba(244, 63, 94, 0.03), transparent);">
+                <div>
+                    <h4 style="font-weight: 700; font-size: 1.05rem; color: var(--text-main); margin-bottom: 0.15rem;">Sign Out</h4>
+                    <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0;">Logout of your session safely</p>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-primary" style="background: var(--grad-accent) !important; box-shadow: 0 8px 16px -8px rgba(244, 63, 94, 0.4); padding: 0.5rem 1.5rem; border-radius: 0.6rem; text-decoration: none; font-weight: 700; font-size: 0.85rem;">Sign Out</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setThemeOption(themeName) {
+        if (themeName === 'light') {
+            document.documentElement.classList.add('light-theme');
+            localStorage.setItem('theme', 'light');
+        } else {
+            document.documentElement.classList.remove('light-theme');
+            localStorage.setItem('theme', 'dark');
+        }
+        highlightActiveThemeCard();
+        // Dynamically update chart colors if active
+        if (window.updateChartColors) {
+            window.updateChartColors();
+        }
+    }
+
+    function highlightActiveThemeCard() {
+        const isLight = document.documentElement.classList.contains('light-theme');
+        const lightCard = document.getElementById('theme-card-light');
+        const darkCard = document.getElementById('theme-card-dark');
+
+        if (isLight) {
+            lightCard.style.borderColor = 'var(--primary-glow)';
+            lightCard.style.boxShadow = '0 10px 25px rgba(99, 102, 241, 0.15)';
+            lightCard.style.background = 'var(--card-bg)';
+            
+            darkCard.style.borderColor = 'var(--glass-border)';
+            darkCard.style.boxShadow = 'none';
+            darkCard.style.background = 'var(--glass-highlight)';
+        } else {
+            darkCard.style.borderColor = 'var(--primary-glow)';
+            darkCard.style.boxShadow = '0 10px 25px rgba(99, 102, 241, 0.15)';
+            darkCard.style.background = 'var(--card-bg)';
+            
+            lightCard.style.borderColor = 'var(--glass-border)';
+            lightCard.style.boxShadow = 'none';
+            lightCard.style.background = 'var(--glass-highlight)';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        highlightActiveThemeCard();
+    });
+</script>
+{% endblock %}

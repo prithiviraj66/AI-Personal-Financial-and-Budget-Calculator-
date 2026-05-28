@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="budget-planner animate-fade">
+    <div class="welcome-section" style="margin-bottom: 2.5rem;">
+        <h1 style="font-size: 2.2rem; font-weight: 800; letter-spacing: -1.2px; margin-bottom: 0.5rem; background: var(--grad-primary); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
+            Interactive Budget Planner
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1rem;">
+            Strategize your finances by balancing your total spending (Needs & Wants) against Savings.
+        </p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem;">
+        <!-- Manual Controls Panel -->
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.2rem;">Budget Allocation</h3>
+            
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.85rem;">MONTHLY INCOME</label>
+                <div style="position: relative;">
+                    <span style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted);">₹</span>
+                    <input type="number" id="incomeInput" value="{{ user.monthly_income or 50000 }}" oninput="updateBudget()" 
+                           style="width: 100%; padding-left: 2rem !important; font-weight: 700; font-size: 1.2rem;">
+                </div>
+            </div>
+
+            <div class="budget-ctrl">
+                <div class="slider-group">
+                    <div class="slider-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span>Needs & Wants</span>
+                        <div style="display: flex; align-items: center; gap: 0.15rem;">
+                            <input type="number" id="needsInput" value="80" min="0" max="100" oninput="handleInputPct('needs')" style="width: 60px; padding: 0.25rem 0.5rem !important; border-radius: 0.5rem; text-align: right; background: var(--bg-dark); border: 1px solid var(--glass-border); color: var(--primary-glow); font-weight: 700; font-size: 0.95rem;">
+                            <span style="color: var(--primary-glow); font-weight: 700;">%</span>
+                        </div>
+                    </div>
+                    <input type="range" id="needsSlider" min="0" max="100" value="80" oninput="balanceSliders('needs')">
+                    <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.5rem;">Rent, Groceries, Bills, Shopping, Travel, Entertainment</p>
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                        <span>Savings</span>
+                        <div style="display: flex; align-items: center; gap: 0.15rem;">
+                            <input type="number" id="savingsInput" value="20" min="0" max="100" oninput="handleInputPct('savings')" style="width: 60px; padding: 0.25rem 0.5rem !important; border-radius: 0.5rem; text-align: right; background: var(--bg-dark); border: 1px solid var(--glass-border); color: var(--success-glow); font-weight: 700; font-size: 0.95rem;">
+                            <span style="color: var(--success-glow); font-weight: 700;">%</span>
+                        </div>
+                    </div>
+                    <input type="range" id="savingsSlider" min="0" max="100" value="20" oninput="balanceSliders('savings')">
+                    <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.5rem;">EMI, Investments, Emergency Fund</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 1rem; background: var(--glass-highlight); border-radius: 1rem; border: 1px solid var(--glass-border);">
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                    <span>Total Allocated:</span>
+                    <span id="totalAllocated" style="font-weight: 700;">100%</span>
+                </div>
+                <div class="goal-progress-bar" style="height: 6px; margin: 0;">
+                    <div id="allocationBar" class="goal-progress-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualization Panel -->
+        <div>
+            <div class="card" style="height: 350px; display: flex; flex-direction: column;">
+                <h3 style="margin-bottom: 1.25rem; font-size: 1.1rem; font-weight: 700;">Projected vs. Actual</h3>
+                <div style="flex: 1; min-height: 0;">
+                    <canvas id="budgetChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const currentExpenses = {{ current_expenses|tojson }};
+    const ctx = document.getElementById('budgetChart').getContext('2d');
+    let chart;
+
+    function balanceSliders(changed) {
+        const needs = document.getElementById('needsSlider');
+        const savings = document.getElementById('savingsSlider');
+        
+        let n = parseInt(needs.value);
+        let s = parseInt(savings.value);
+        
+        if (changed === 'needs') {
+            s = 100 - n;
+        } else {
+            n = 100 - s;
+        }
+
+        needs.value = Math.max(0, Math.min(100, n));
+        savings.value = Math.max(0, Math.min(100, s));
+        
+        updateBudget();
+    }
+
+    function handleInputPct(changed) {
+        const needsSlider = document.getElementById('needsSlider');
+        const savingsSlider = document.getElementById('savingsSlider');
+
+        const needsInput = document.getElementById('needsInput');
+        const savingsInput = document.getElementById('savingsInput');
+
+        let val = 0;
+        if (changed === 'needs') {
+            val = Math.max(0, Math.min(100, parseInt(needsInput.value) || 0));
+            needsSlider.value = val;
+        } else {
+            val = Math.max(0, Math.min(100, parseInt(savingsInput.value) || 0));
+            savingsSlider.value = val;
+        }
+
+        balanceSliders(changed);
+    }
+
+    function updateBudget() {
+        const income = parseFloat(document.getElementById('incomeInput').value) || 0;
+        const nPerc = parseInt(document.getElementById('needsSlider').value);
+        const sPerc = parseInt(document.getElementById('savingsSlider').value);
+
+        document.getElementById('needsInput').value = nPerc;
+        document.getElementById('savingsInput').value = sPerc;
+
+        const total = nPerc + sPerc;
+        document.getElementById('totalAllocated').textContent = total + '%';
+        document.getElementById('allocationBar').style.width = total + '%';
+        document.getElementById('allocationBar').style.background = total > 100 ? 'var(--grad-accent)' : 'var(--grad-primary)';
+
+        const projected = [
+            (income * nPerc) / 100,
+            (income * sPerc) / 100
+        ];
+
+        // Group actual expenses into the 2 buckets
+        // Needs & Wants (spent on anything except investments/savings) vs Savings
+        let actual = [0, 0];
+        for (const [cat, amt] of Object.entries(currentExpenses)) {
+            if (['Investment', 'Savings'].includes(cat)) {
+                actual[1] += amt;
+            } else {
+                actual[0] += amt;
+            }
+        }
+
+        renderChart(projected, actual);
+    }
+
+    function renderChart(projected, actual) {
+        if (window.budgetChartInstance) window.budgetChartInstance.destroy();
+        
+        const isLight = document.documentElement.classList.contains('light-theme');
+        const tickColor = isLight ? '#475569' : '#94a3b8';
+        const legendColor = isLight ? '#0f172a' : '#f8fafc';
+        const gridColor = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
+
+        window.budgetChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Needs & Wants', 'Savings'],
+                datasets: [
+                    {
+                        label: 'Target Limit',
+                        data: projected,
+                        backgroundColor: '#6366f1',
+                        borderRadius: 8,
+                        barPercentage: 0.6
+                    },
+                    {
+                        label: 'Actual Spending',
+                        data: actual,
+                        backgroundColor: '#f43f5e',
+                        borderRadius: 8,
+                        barPercentage: 0.6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        ticks: { color: tickColor }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: tickColor }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: { color: legendColor, font: { family: 'Outfit', size: 12 } }
+                    }
+                }
+            }
+        });
+    }
+
+    // Initial run
+    updateBudget();
+</script>
+{% endblock %}
